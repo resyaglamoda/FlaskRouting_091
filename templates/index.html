@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flask POST Request Demo</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1><i class="fas fa-paper-plane"></i> Flask POST Request Demo</h1>
+            <p class="subtitle">Belajar parsing parameter dengan method POST</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Form Section -->
+            <section class="form-section">
+                <h2><i class="fas fa-edit"></i> Form Input Data</h2>
+                <form method="POST" action="/" class="data-form">
+                    <div class="form-group">
+                        <label for="nama">
+                            <i class="fas fa-user"></i> Nama Lengkap *
+                        </label>
+                        <input type="text" id="nama" name="nama" 
+                               placeholder="Masukkan nama lengkap" required
+                               value="{{ data.nama if data else '' }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">
+                            <i class="fas fa-envelope"></i> Email *
+                        </label>
+                        <input type="email" id="email" name="email" 
+                               placeholder="contoh@email.com" required
+                               value="{{ data.email if data else '' }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="usia">
+                            <i class="fas fa-birthday-cake"></i> Usia
+                        </label>
+                        <input type="number" id="usia" name="usia" 
+                               placeholder="Masukkan usia" min="1" max="120"
+                               value="{{ data.usia if data else '' }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="pesan">
+                            <i class="fas fa-comment"></i> Pesan
+                        </label>
+                        <textarea id="pesan" name="pesan" rows="4" 
+                                  placeholder="Tulis pesan Anda...">{{ data.pesan if data else '' }}</textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn-submit">
+                            <i class="fas fa-paper-plane"></i> Kirim Data (POST)
+                        </button>
+                        <button type="button" class="btn-reset" onclick="resetForm()">
+                            <i class="fas fa-redo"></i> Reset Form
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Alternate Form Section -->
+                <div class="alternate-forms">
+                    <h3><i class="fas fa-exchange-alt"></i> Metode Pengiriman Lain</h3>
+                    <div class="form-options">
+                        <a href="/form-data" class="btn-alternate">
+                            <i class="fas fa-list"></i> Lihat Form Data
+                        </a>
+                        <button type="button" class="btn-alternate" onclick="sendJson()">
+                            <i class="fas fa-code"></i> Kirim JSON (API)
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="results-section">
+                <h2><i class="fas fa-chart-bar"></i> Hasil & Informasi</h2>
+                
+                <!-- Result Message -->
+                {% if result %}
+                <div class="result-card {{ result.type }}">
+                    <div class="result-header">
+                        <i class="fas fa-{{ 'check-circle' if result.type == 'success' else 'exclamation-circle' if result.type == 'error' else 'info-circle' }}"></i>
+                        <h3>{{ 'Sukses!' if result.type == 'success' else 'Error!' if result.type == 'error' else 'Info' }}</h3>
+                    </div>
+                    <p>{{ result.message }}</p>
+                    
+                    {% if result.data %}
+                    <div class="data-preview">
+                        <h4><i class="fas fa-database"></i> Data yang Dikirim:</h4>
+                        <ul>
+                            <li><strong>Nama:</strong> {{ result.data.nama }}</li>
+                            <li><strong>Email:</strong> {{ result.data.email }}</li>
+                            {% if result.data.usia %}
+                            <li><strong>Usia:</strong> {{ result.data.usia }} tahun</li>
+                            {% endif %}
+                            {% if result.data.pesan %}
+                            <li><strong>Pesan:</strong> {{ result.data.pesan }}</li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                <!-- Form Data Display -->
+                {% if show_data and form_data %}
+                <div class="data-display">
+                    <h3><i class="fas fa-table"></i> Data Form yang Diterima:</h3>
+                    <div class="data-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Field</th>
+                                    <th>Value</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for key, value in form_data.items() %}
+                                    {% if key != '_metadata' %}
+                                    <tr>
+                                        <td>{{ key }}</td>
+                                        <td>{{ value }}</td>
+                                    </tr>
+                                    {% endif %}
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% if form_data._metadata %}
+                    <div class="metadata">
+                        <h4><i class="fas fa-info-circle"></i> Metadata:</h4>
+                        <ul>
+                            <li><strong>HTTP Method:</strong> {{ form_data._metadata.method }}</li>
+                            <li><strong>Content Type:</strong> {{ form_data._metadata.content_type }}</li>
+                            <li><strong>Total Fields:</strong> {{ form_data._metadata.total_fields }}</li>
+                        </ul>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                <!-- Instructions -->
+                <div class="instructions">
+                    <h3><i class="fas fa-graduation-cap"></i> Cara Kerja:</h3>
+                    <ol>
+                        <li>Isi form di sebelah kiri</li>
+                        <li>Klik "Kirim Data (POST)"</li>
+                        <li>Data akan dikirim ke server dengan method POST</li>
+                        <li>Server akan memproses dan menampilkan hasilnya di sini</li>
+                        <li>Coba juga metode pengiriman JSON melalui API</li>
+                    </ol>
+                    
+                    <div class="info-box">
+                        <i class="fas fa-lightbulb"></i>
+                        <p>Method POST mengirim data secara aman (tidak terlihat di URL) 
+                           dan cocok untuk data sensitif seperti password.</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p>Dibuat dengan <i class="fas fa-heart" style="color: #e74c3c;"></i> menggunakan Flask</p>
+            <p class="tech-stack">
+                <i class="fas fa-code"></i> Python Flask | 
+                <i class="fas fa-html5"></i> HTML | 
+                <i class="fas fa-css3"></i> CSS | 
+                <i class="fas fa-server"></i> POST Method
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        // Reset form
+        function resetForm() {
+            document.querySelector('.data-form').reset();
+        }
+
+        // Kirim data JSON via API
+        async function sendJson() {
+            const nama = document.getElementById('nama').value || 'John Doe';
+            const email = document.getElementById('email').value || 'john@example.com';
+            const usia = document.getElementById('usia').value || '25';
+            const pesan = document.getElementById('pesan').value || 'Pesan dari JSON API';
+            
+            const data = {
+                nama: nama,
+                email: email,
+                usia: usia,
+                pesan: pesan
+            };
+            
+            try {
+                const response = await fetch('/api/submit', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                // Tampilkan alert dengan hasil
+                if (response.ok) {
+                    alert(`API Response Success:\n${JSON.stringify(result, null, 2)}`);
+                } else {
+                    alert(`API Error: ${result.error}`);
+                }
+            } catch (error) {
+                alert('Error mengirim data JSON: ' + error.message);
+            }
+        }
+
+        // Animasi pada submit
+        document.querySelector('.data-form').addEventListener('submit', function(e) {
+            const submitBtn = this.querySelector('.btn-submit');
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Mengirim...';
+            submitBtn.disabled = true;
+            
+            // Reset button setelah 3 detik (jika page tidak reload)
+            setTimeout(() => {
+                submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Kirim Data (POST)';
+                submitBtn.disabled = false;
+            }, 3000);
+        });
+    </script>
+</body>
+</html>
